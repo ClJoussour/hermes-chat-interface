@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Agent - واجهة المحادثة الذكية</title>
+    <!-- Google Fonts: Cairo & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Markdown Parser: marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar for sessions list -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-helmet-safety logo-icon"></i>
+                    <span>Hermes UI</span>
+                </div>
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    محادثة جديدة
+                </button>
+            </div>
+            <div class="sessions-list" id="sessions-list">
+                <!-- Session items will be dynamically injected here -->
+            </div>
+            <div class="sidebar-footer">
+                <button class="settings-btn" id="open-settings-btn">
+                    <i class="fa-solid fa-gear"></i>
+                    الإعدادات
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <div class="header-info">
+                    <button class="toggle-sidebar-btn" id="toggle-sidebar-btn">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 id="current-chat-title">محادثة جديدة</h2>
+                </div>
+                <div class="header-actions">
+                    <span class="model-badge" id="active-model-badge">Gemini 2.5 Flash</span>
+                    <button class="clear-chat-btn" id="clear-chat-btn" title="مسح هذه الجلسة">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Session Stats Bar -->
+            <div class="session-stats-bar" id="session-stats-bar">
+                <div class="stat-item">
+                    <i class="fa-solid fa-database stat-icon"></i>
+                    <span class="stat-label">الذاكرة النشطة:</span>
+                    <span class="stat-value" id="active-messages-count">0 / 12 رسالة</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fa-solid fa-calculator stat-icon"></i>
+                    <span class="stat-label">توكنز الرسالة الأخيرة:</span>
+                    <span class="stat-value" id="active-tokens-count">0 توكن</span>
+                </div>
+            </div>
+
+            <!-- Chat messages display container -->
+            <div class="messages-container" id="messages-container">
+                <!-- Welcome/intro message -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <i class="fa-solid fa-wand-magic-sparkles welcome-icon"></i>
+                    <h1>أهلاً بك في واجهة محادثة Hermes الذكية</h1>
+                    <p>واجهة رسومية خفيفة وسريعة تتصل بـ Google Gemini وتدعم اللغة العربية والرموز بشكل كامل.</p>
+                    <div class="suggestions-grid">
+                        <div class="suggestion-card" onclick="useSuggestion(this)">
+                            <h3><i class="fa-solid fa-code"></i> كتابة كود</h3>
+                            <p>"اكتب كود بايثون لقراءة ملفات وتعديلها بسهولة"</p>
+                        </div>
+                        <div class="suggestion-card" onclick="useSuggestion(this)">
+                            <h3><i class="fa-solid fa-pen-nib"></i> تدقيق لغوي</h3>
+                            <p>"صحح الأخطاء الإملائية في هذا النص وأعد صياغته"</p>
+                        </div>
+                        <div class="suggestion-card" onclick="useSuggestion(this)">
+                            <h3><i class="fa-solid fa-lightbulb"></i> عصف ذهني</h3>
+                            <p>"اقترح أفكاراً إبداعية لتطوير موقع ويب تفاعلي"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input form container -->
+            <footer class="input-container">
+                <form id="chat-form">
+                    <div class="input-wrapper">
+                        <textarea id="user-input" placeholder="اكتب رسالتك هنا..." rows="1" required></textarea>
+                        <button type="submit" class="send-btn" id="send-btn" title="إرسال">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>إعدادات الاتصال والنموذج</h2>
+                <button class="close-modal-btn" id="close-settings-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="setting-api-key">مفتاح API الخاص بـ Google Gemini:</label>
+                    <input type="password" id="setting-api-key" placeholder="ادخل مفتاح API هنا...">
+                    <small>يتم حفظ المفتاح محلياً في جهازك فقط ولا يرسل لأي جهة خارجية.</small>
+                </div>
+                <div class="form-group">
+                    <label for="setting-model">النموذج النشط:</label>
+                    <select id="setting-model">
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (سريع ومناسب للمحادثات العامة)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (ذكي وقوي للمهام المعقدة والكود)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="save-settings-btn" id="save-settings-btn">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

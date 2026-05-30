@@ -1,0 +1,31 @@
+# .warpfix.yaml for Hermes Chat Interface (JS/HTML/CSS)
+review:
+  profile: assertive
+  auto_review: true
+  path_instructions:
+    - glob: "app.js"
+      instruction: "Verify that user credentials or API keys are not hardcoded or exposed in client-side script"
+    - glob: "index.html"
+      instruction: "Verify semantic HTML structure and viewport settings for responsive design"
+  ignore_paths:
+    - "*.min.js"
+    - "dist/**"
+
+repair:
+  auto_fix: true
+  min_confidence: 60
+  skip_branches:
+    - "release/*"
+
+analysis:
+  dead_code: true
+  security_scan: true
+  predictive_ci: true
+  static_tool_autofix: true
+
+quality_gates:
+  - name: "No hardcoded local API keys in production"
+    rule: "Do not put raw API keys in app.js, load from config"
+
+chat:
+  enabled: true
